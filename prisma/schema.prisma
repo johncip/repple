@@ -1,0 +1,58 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Workout {
+  id        String    @id @default(uuid())
+  name      String?
+  date      DateTime  @default(now())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  exercises Exercise[]
+
+  @@map("workouts")
+}
+
+model Exercise {
+  id        String   @id @default(uuid())
+  name      String
+  workoutId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  workout   Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  sets      Set[]
+
+  @@map("exercises")
+}
+
+model Set {
+  id         String   @id @default(uuid())
+  exerciseId String
+  setNumber  Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  exercise   Exercise  @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  reps       Rep[]
+
+  @@map("sets")
+}
+
+model Rep {
+  id        String   @id @default(uuid())
+  setId     String
+  repNumber Int
+  weight    Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  set       Set       @relation(fields: [setId], references: [id], onDelete: Cascade)
+
+  @@map("reps")
+}
